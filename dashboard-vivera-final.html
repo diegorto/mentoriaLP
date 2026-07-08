@@ -2243,6 +2243,10 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   // Renderizar HTML para Agda
   const htmlAgda = `
     <div style="font-size: 12px;">
+      <div style="background: white; border-radius: 4px; margin-bottom: 12px; padding: 10px; border: 2px solid #dd0000; text-align: center;">
+        <div style="font-size: 24px; font-weight: 700; color: #dd0000;">${hours}:${minutes}</div>
+        <div style="font-size: 11px; color: #666;">Hora atual em Brasília</div>
+      </div>
       ${renderShift('Turno 1: 09:30-12:00', shift1Start, shift1End, metaCallAttempts1, metaCallSuccess1, metaScheduled1, agdaShift1Attempts, agdaShift1Success, agdaShift1Scheduled, 0, 0, 0, 150, 150, '#dd0000', '#ff6666')}
       ${renderShift('Turno 2: 13:00-16:00', shift2Start, shift2End, metaCallAttempts2, metaCallSuccess2, metaScheduled2, agdaShift2Attempts, agdaShift2Success, agdaShift2Scheduled, 0, 0, 0, 180, 180, '#ff8800', '#ffaa44')}
       ${renderShift('Turno 3: 16:00-19:00', shift3Start, shift3End, metaCallAttempts3, metaCallSuccess3, metaScheduled3, agdaShift3Attempts, agdaShift3Success, agdaShift3Scheduled, 0, 0, 0, 180, 180, '#cc0000', '#ff4444')}
@@ -2252,6 +2256,10 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   // Renderizar HTML para Helenice
   const htmlHelenice = `
     <div style="font-size: 12px;">
+      <div style="background: white; border-radius: 4px; margin-bottom: 12px; padding: 10px; border: 2px solid #3366ff; text-align: center;">
+        <div style="font-size: 24px; font-weight: 700; color: #3366ff;">${hours}:${minutes}</div>
+        <div style="font-size: 11px; color: #666;">Hora atual em Brasília</div>
+      </div>
       ${renderShift('Turno 1: 09:30-12:00', shift1Start, shift1End, metaCallAttempts1, metaCallSuccess1, metaScheduled1, heleShift1Attempts, heleShift1Success, heleShift1Scheduled, 0, 0, 0, 150, 150, '#3366ff', '#6699ff')}
       ${renderShift('Turno 2: 13:00-16:00', shift2Start, shift2End, metaCallAttempts2, metaCallSuccess2, metaScheduled2, heleShift2Attempts, heleShift2Success, heleShift2Scheduled, 0, 0, 0, 180, 180, '#0055ff', '#3388ff')}
       ${renderShift('Turno 3: 16:00-19:00', shift3Start, shift3End, metaCallAttempts3, metaCallSuccess3, metaScheduled3, heleShift3Attempts, heleShift3Success, heleShift3Scheduled, 0, 0, 0, 180, 180, '#0033dd', '#0055ff')}
@@ -2288,6 +2296,10 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
 
   const htmlMeta = `
     <div style="font-size: 12px;">
+      <div style="background: white; border-radius: 4px; margin-bottom: 12px; padding: 10px; border: 2px solid #666; text-align: center;">
+        <div style="font-size: 24px; font-weight: 700; color: #666;">${hours}:${minutes}</div>
+        <div style="font-size: 11px; color: #666;">Hora atual em Brasília</div>
+      </div>
       <div style="background: white; border-radius: 4px; margin-bottom: 8px; overflow: hidden;">
         <div style="background: #999; color: white; padding: 6px 8px; font-weight: 600;">Turno 1: 09:30-12:00 (${shift1MinutesWorked}/150 min)</div>
         <table style="width: 100%; border-collapse: collapse;">
