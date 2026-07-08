@@ -2148,9 +2148,11 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   };
 
   // Função para contar atividades por turno (converte para Brasília)
+  // Só conta atividades REALIZADAS (done === true) e usa marked_as_done_time
   const countByShift = (activities, type, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) => {
     return activities.filter(a => {
-      return isTimeInShift(a.add_time, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) && a.type === type;
+      if (!a.done || !a.marked_as_done_time) return false;
+      return isTimeInShift(a.marked_as_done_time, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) && a.type === type;
     }).length;
   };
 
@@ -2163,10 +2165,19 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   };
 
   // Filtrar dados de hoje (convertendo para Brasília)
+  // Para atividades: só contar as REALIZADAS (done === true) usando marked_as_done_time
   const todayDealsAgda = dealsAgda.filter(d => d.add_time && getBrasiliaTime(new Date(d.add_time)) >= today && getBrasiliaTime(new Date(d.add_time)) <= todayEnd);
   const todayDealsHelenice = dealsHelenice.filter(d => d.add_time && getBrasiliaTime(new Date(d.add_time)) >= today && getBrasiliaTime(new Date(d.add_time)) <= todayEnd);
-  const todayActivitiesAgda = activitiesAgda.filter(a => a.add_time && getBrasiliaTime(new Date(a.add_time)) >= today && getBrasiliaTime(new Date(a.add_time)) <= todayEnd);
-  const todayActivitiesHelenice = activitiesHelenice.filter(a => a.add_time && getBrasiliaTime(new Date(a.add_time)) >= today && getBrasiliaTime(new Date(a.add_time)) <= todayEnd);
+  const todayActivitiesAgda = activitiesAgda.filter(a =>
+    a.done && a.marked_as_done_time &&
+    getBrasiliaTime(new Date(a.marked_as_done_time)) >= today &&
+    getBrasiliaTime(new Date(a.marked_as_done_time)) <= todayEnd
+  );
+  const todayActivitiesHelenice = activitiesHelenice.filter(a =>
+    a.done && a.marked_as_done_time &&
+    getBrasiliaTime(new Date(a.marked_as_done_time)) >= today &&
+    getBrasiliaTime(new Date(a.marked_as_done_time)) <= todayEnd
+  );
 
 
   // Função para status
@@ -2368,10 +2379,12 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
 
     const turnoMap = { 1: [], 2: [], 3: [] };
     todayActivitiesAgda.forEach((a, i) => {
-      const convTime = getBrasiliaTime(new Date(a.add_time));
+      // Usar marked_as_done_time para atividades realizadas
+      const timeToUse = a.done && a.marked_as_done_time ? a.marked_as_done_time : a.add_time;
+      const convTime = getBrasiliaTime(new Date(timeToUse));
       const hr = convTime.getUTCHours();
       const turnoNum = hr >= 9 && hr < 12 ? 1 : hr >= 13 && hr < 16 ? 2 : 3;
-      turnoMap[turnoNum].push({ time: `${String(hr).padStart(2, '0')}:${String(convTime.getUTCMinutes()).padStart(2, '0')}`, type: a.type });
+      turnoMap[turnoNum].push({ time: `${String(hr).padStart(2, '0')}:${String(convTime.getUTCMinutes()).padStart(2, '0')}`, type: a.type, done: a.done });
     });
 
     debugOutput += `\nTurno 1 (09:30-12:00): ${turnoMap[1].length} atividades\n`;
