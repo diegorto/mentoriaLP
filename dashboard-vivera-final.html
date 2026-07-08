@@ -838,6 +838,7 @@
       <div class="card">
         <h3>🏁 Meta</h3>
         <img id="photoMeta" class="photo" src="" alt="Meta">
+        <div id="cadenciaMeta" style="margin-top: 15px;"></div>
       </div>
     </div>
 
@@ -2137,12 +2138,12 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
       </div>
       <table style="width: 100%; border-collapse: collapse;">
         <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Tentativas</td>
+          <td style="padding: 5px; font-size: 12px;">Tentativas de Ligação</td>
           <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallAttemptsAgda}</strong>/${expectedCallAttempts}</td>
           <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusAttemptsAgda.color};">${statusAttemptsAgda.icon}</span></td>
         </tr>
         <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Ligações</td>
+          <td style="padding: 5px; font-size: 12px;">Ligações Atendidas</td>
           <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallSuccessAgda}</strong>/${expectedCallSuccess}</td>
           <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusSuccessAgda.color};">${statusSuccessAgda.icon}</span></td>
         </tr>
@@ -2167,12 +2168,12 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
       </div>
       <table style="width: 100%; border-collapse: collapse;">
         <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Tentativas</td>
+          <td style="padding: 5px; font-size: 12px;">Tentativas de Ligação</td>
           <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallAttemptsHelenice}</strong>/${expectedCallAttempts}</td>
           <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusAttemptsHelenice.color};">${statusAttemptsHelenice.icon}</span></td>
         </tr>
         <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Ligações</td>
+          <td style="padding: 5px; font-size: 12px;">Ligações Atendidas</td>
           <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallSuccessHelenice}</strong>/${expectedCallSuccess}</td>
           <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusSuccessHelenice.color};">${statusSuccessHelenice.icon}</span></td>
         </tr>
@@ -2185,12 +2186,37 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
     </div>
   `;
 
+  // Renderizar Meta (apenas valores esperados)
+  const htmlMeta = `
+    <div style="font-size: 13px; background: #f9f9f9; padding: 10px; border-radius: 6px; border-top: 2px solid #666;">
+      <div style="margin-bottom: 8px; color: #666; font-size: 12px;">
+        <strong>${timeStr}</strong> | ${minutesWorked} min
+      </div>
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr style="border-bottom: 1px solid #eee;">
+          <td style="padding: 5px; font-size: 12px;">Tentativas de Ligação</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${expectedCallAttempts}</strong></td>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+          <td style="padding: 5px; font-size: 12px;">Ligações Atendidas</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${expectedCallSuccess}</strong></td>
+        </tr>
+        <tr>
+          <td style="padding: 5px; font-size: 12px;">Agendamentos</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${expectedScheduled}</strong></td>
+        </tr>
+      </table>
+    </div>
+  `;
+
   // Inserir na página
   const agdaContainer = document.getElementById('cadenciaAgda');
   const heleContainer = document.getElementById('cadenciaHelenice');
+  const metaContainer = document.getElementById('cadenciaMeta');
 
   if (agdaContainer) agdaContainer.innerHTML = htmlAgda;
   if (heleContainer) heleContainer.innerHTML = htmlHelenice;
+  if (metaContainer) metaContainer.innerHTML = htmlMeta;
 }
 
 // Funções dos indicadores
