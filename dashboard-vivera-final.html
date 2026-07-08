@@ -2348,6 +2348,11 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
     const originalTime = new Date(sample.add_time);
     const convertedTime = getBrasiliaTime(new Date(sample.add_time));
 
+    debugOutput += `\n=== ESTRUTURA COMPLETA DE UMA ATIVIDADE DO PIPEDRIVE ===\n`;
+    debugOutput += `Tipo: ${sample.type}\n`;
+    debugOutput += `ID: ${sample.id}\n`;
+    debugOutput += JSON.stringify(sample, null, 2) + `\n`;
+
     debugOutput += `\nPrimeiro timestamp original: ${sample.add_time}\n`;
     debugOutput += `Parseado como UTC: ${originalTime.toISOString()}\n`;
     debugOutput += `Convertido para Brasília: ${convertedTime.getUTCHours()}:${String(convertedTime.getUTCMinutes()).padStart(2, '0')}\n`;
