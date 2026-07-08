@@ -2058,8 +2058,8 @@ function setCurrentMonth() {
 
 function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHelenice) {
   // Converter para fuso horário de Brasília (UTC-3)
-  const getBrasiliaTime = () => {
-    const now = new Date();
+  const getBrasiliaTime = (dateObj = null) => {
+    const d = dateObj || new Date();
     const formatter = new Intl.DateTimeFormat('pt-BR', {
       year: 'numeric',
       month: '2-digit',
@@ -2070,7 +2070,7 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
       hour12: false,
       timeZone: 'America/Sao_Paulo'
     });
-    const parts = formatter.formatToParts(now);
+    const parts = formatter.formatToParts(d);
     const year = parseInt(parts.find(p => p.type === 'year').value);
     const month = parseInt(parts.find(p => p.type === 'month').value) - 1;
     const day = parseInt(parts.find(p => p.type === 'day').value);
@@ -2129,28 +2129,28 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   const metaCallSuccess3 = Math.round(metaCallSuccessDay * (shift3Mins / totalMins));
   const metaScheduled3 = Math.round(metaScheduledDay * (shift3Mins / totalMins));
 
-  // Função para contar atividades por turno
+  // Função para contar atividades por turno (converte para Brasília)
   const countByShift = (activities, type, shiftStart, shiftEnd) => {
     return activities.filter(a => {
-      const aTime = new Date(a.add_time);
+      const aTime = getBrasiliaTime(new Date(a.add_time));
       return aTime >= shiftStart && aTime < shiftEnd && a.type === type;
     }).length;
   };
 
-  // Função para contar deals por turno
+  // Função para contar deals por turno (converte para Brasília)
   const countDealsShift = (deals, shiftStart, shiftEnd) => {
     return deals.filter(d => {
       if (!d.stage_change_time) return false;
-      const dTime = new Date(d.stage_change_time);
+      const dTime = getBrasiliaTime(new Date(d.stage_change_time));
       return dTime >= shiftStart && dTime < shiftEnd && (d.stage_id === 4 || d.stage_id === 40);
     }).length;
   };
 
-  // Filtrar dados de hoje
-  const todayDealsAgda = dealsAgda.filter(d => d.add_time && new Date(d.add_time) >= today && new Date(d.add_time) <= todayEnd);
-  const todayDealsHelenice = dealsHelenice.filter(d => d.add_time && new Date(d.add_time) >= today && new Date(d.add_time) <= todayEnd);
-  const todayActivitiesAgda = activitiesAgda.filter(a => a.add_time && new Date(a.add_time) >= today && new Date(a.add_time) <= todayEnd);
-  const todayActivitiesHelenice = activitiesHelenice.filter(a => a.add_time && new Date(a.add_time) >= today && new Date(a.add_time) <= todayEnd);
+  // Filtrar dados de hoje (convertendo para Brasília)
+  const todayDealsAgda = dealsAgda.filter(d => d.add_time && getBrasiliaTime(new Date(d.add_time)) >= today && getBrasiliaTime(new Date(d.add_time)) <= todayEnd);
+  const todayDealsHelenice = dealsHelenice.filter(d => d.add_time && getBrasiliaTime(new Date(d.add_time)) >= today && getBrasiliaTime(new Date(d.add_time)) <= todayEnd);
+  const todayActivitiesAgda = activitiesAgda.filter(a => a.add_time && getBrasiliaTime(new Date(a.add_time)) >= today && getBrasiliaTime(new Date(a.add_time)) <= todayEnd);
+  const todayActivitiesHelenice = activitiesHelenice.filter(a => a.add_time && getBrasiliaTime(new Date(a.add_time)) >= today && getBrasiliaTime(new Date(a.add_time)) <= todayEnd);
 
   // Função para status
   const getStatus = (real, expected) => {
@@ -2189,15 +2189,15 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
             <td style="padding: 4px 6px; text-align: center; font-size: 11px; font-weight: 600;">Realizado</td>
           </tr>
           <tr style="border-bottom: 1px solid #eee;">
-            <td style="padding: 4px 6px; font-size: 11px;">Tentativas</td>
+            <td style="padding: 4px 6px; font-size: 11px;">Tentativas de Ligação</td>
             <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realAttemptsAgda}</strong> <span style="color: ${statusAttemptsAgda.color};">${statusAttemptsAgda.icon}</span></td>
           </tr>
           <tr style="border-bottom: 1px solid #eee;">
-            <td style="padding: 4px 6px; font-size: 11px;">Ligações</td>
+            <td style="padding: 4px 6px; font-size: 11px;">Ligações Atendidas</td>
             <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realSuccessAgda}</strong> <span style="color: ${statusSuccessAgda.color};">${statusSuccessAgda.icon}</span></td>
           </tr>
           <tr style="border-bottom: 1px solid #ddd;">
-            <td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td>
+            <td style="padding: 4px 6px; font-size: 11px;">Agendamentos Realizados</td>
             <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realScheduledAgda}</strong> <span style="color: ${statusScheduledAgda.color};">${statusScheduledAgda.icon}</span></td>
           </tr>
         </table>
@@ -2282,9 +2282,9 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
       <div style="background: white; border-radius: 4px; margin-bottom: 8px; overflow: hidden;">
         <div style="background: #999; color: white; padding: 6px 8px; font-weight: 600;">Turno 1: 09:30-12:00 (${shift1MinutesWorked}/150 min)</div>
         <table style="width: 100%; border-collapse: collapse;">
-          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaAttemptsShift1Real}</strong> <span style="color: ${statusMetaAttempts1.color};">✅</span></td></tr>
-          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaSuccessShift1Real}</strong> <span style="color: ${statusMetaSuccess1.color};">✅</span></td></tr>
-          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaScheduledShift1Real}</strong> <span style="color: ${statusMetaScheduled1.color};">✅</span></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas de Ligação</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaAttemptsShift1Real}</strong> <span style="color: ${statusMetaAttempts1.color};">✅</span></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações Atendidas</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaSuccessShift1Real}</strong> <span style="color: ${statusMetaSuccess1.color};">✅</span></td></tr>
+          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos Realizados</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaScheduledShift1Real}</strong> <span style="color: ${statusMetaScheduled1.color};">✅</span></td></tr>
         </table>
       </div>
       <div style="background: white; border-radius: 4px; margin-bottom: 8px; overflow: hidden;">
