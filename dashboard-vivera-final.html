@@ -2163,23 +2163,19 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
         <table style="width: 100%; border-collapse: collapse;">
           <tr style="background: #f5f5f5; border-bottom: 1px solid #eee;">
             <td style="padding: 4px 6px; font-size: 11px; font-weight: 600;">Métrica</td>
-            <td style="padding: 4px 6px; text-align: center; font-size: 11px; font-weight: 600;">Real/Esp</td>
-            <td style="padding: 4px 6px; text-align: center; font-size: 11px; font-weight: 600;">Status</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px; font-weight: 600;">Realizado</td>
           </tr>
           <tr style="border-bottom: 1px solid #eee;">
             <td style="padding: 4px 6px; font-size: 11px;">Tentativas</td>
-            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realAttemptsAgda}</strong>/${expectedAttempts}</td>
-            <td style="padding: 4px 6px; text-align: center; font-size: 11px; color: ${statusAttemptsAgda.color};">${statusAttemptsAgda.icon}</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realAttemptsAgda}</strong> <span style="color: ${statusAttemptsAgda.color};">${statusAttemptsAgda.icon}</span></td>
           </tr>
           <tr style="border-bottom: 1px solid #eee;">
             <td style="padding: 4px 6px; font-size: 11px;">Ligações</td>
-            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realSuccessAgda}</strong>/${expectedSuccess}</td>
-            <td style="padding: 4px 6px; text-align: center; font-size: 11px; color: ${statusSuccessAgda.color};">${statusSuccessAgda.icon}</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realSuccessAgda}</strong> <span style="color: ${statusSuccessAgda.color};">${statusSuccessAgda.icon}</span></td>
           </tr>
           <tr style="border-bottom: 1px solid #ddd;">
             <td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td>
-            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realScheduledAgda}</strong>/${expectedScheduled}</td>
-            <td style="padding: 4px 6px; text-align: center; font-size: 11px; color: ${statusScheduledAgda.color};">${statusScheduledAgda.icon}</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realScheduledAgda}</strong> <span style="color: ${statusScheduledAgda.color};">${statusScheduledAgda.icon}</span></td>
           </tr>
         </table>
       </div>
@@ -2230,31 +2226,58 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
     </div>
   `;
 
-  // Renderizar HTML para Meta
+  // Renderizar HTML para Meta - calculando valores em tempo real
+  // Turno 1
+  const shift1MinutesWorked = getShiftMinutes(shift1Start, shift1End);
+  const metaAttemptsShift1Real = Math.round(metaCallAttempts1 * (shift1MinutesWorked / 150));
+  const metaSuccessShift1Real = Math.round(metaCallSuccess1 * (shift1MinutesWorked / 150));
+  const metaScheduledShift1Real = Math.round(metaScheduled1 * (shift1MinutesWorked / 150));
+  const statusMetaAttempts1 = getStatus(metaAttemptsShift1Real, metaAttemptsShift1Real);
+  const statusMetaSuccess1 = getStatus(metaSuccessShift1Real, metaSuccessShift1Real);
+  const statusMetaScheduled1 = getStatus(metaScheduledShift1Real, metaScheduledShift1Real);
+
+  // Turno 2
+  const shift2MinutesWorked = getShiftMinutes(shift2Start, shift2End);
+  const metaAttemptsShift2Real = Math.round(metaCallAttempts2 * (shift2MinutesWorked / 180));
+  const metaSuccessShift2Real = Math.round(metaCallSuccess2 * (shift2MinutesWorked / 180));
+  const metaScheduledShift2Real = Math.round(metaScheduled2 * (shift2MinutesWorked / 180));
+  const statusMetaAttempts2 = getStatus(metaAttemptsShift2Real, metaAttemptsShift2Real);
+  const statusMetaSuccess2 = getStatus(metaSuccessShift2Real, metaSuccessShift2Real);
+  const statusMetaScheduled2 = getStatus(metaScheduledShift2Real, metaScheduledShift2Real);
+
+  // Turno 3
+  const shift3MinutesWorked = getShiftMinutes(shift3Start, shift3End);
+  const metaAttemptsShift3Real = Math.round(metaCallAttempts3 * (shift3MinutesWorked / 180));
+  const metaSuccessShift3Real = Math.round(metaCallSuccess3 * (shift3MinutesWorked / 180));
+  const metaScheduledShift3Real = Math.round(metaScheduled3 * (shift3MinutesWorked / 180));
+  const statusMetaAttempts3 = getStatus(metaAttemptsShift3Real, metaAttemptsShift3Real);
+  const statusMetaSuccess3 = getStatus(metaSuccessShift3Real, metaSuccessShift3Real);
+  const statusMetaScheduled3 = getStatus(metaScheduledShift3Real, metaScheduledShift3Real);
+
   const htmlMeta = `
     <div style="font-size: 12px;">
       <div style="background: white; border-radius: 4px; margin-bottom: 8px; overflow: hidden;">
-        <div style="background: #999; color: white; padding: 6px 8px; font-weight: 600;">Turno 1: 09:30-12:00 (150 min)</div>
+        <div style="background: #999; color: white; padding: 6px 8px; font-weight: 600;">Turno 1: 09:30-12:00 (${shift1MinutesWorked}/150 min)</div>
         <table style="width: 100%; border-collapse: collapse;">
-          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallAttempts1}</strong></td></tr>
-          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallSuccess1}</strong></td></tr>
-          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaScheduled1}</strong></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaAttemptsShift1Real}</strong> <span style="color: ${statusMetaAttempts1.color};">✅</span></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaSuccessShift1Real}</strong> <span style="color: ${statusMetaSuccess1.color};">✅</span></td></tr>
+          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaScheduledShift1Real}</strong> <span style="color: ${statusMetaScheduled1.color};">✅</span></td></tr>
         </table>
       </div>
       <div style="background: white; border-radius: 4px; margin-bottom: 8px; overflow: hidden;">
-        <div style="background: #777; color: white; padding: 6px 8px; font-weight: 600;">Turno 2: 13:00-16:00 (180 min)</div>
+        <div style="background: #777; color: white; padding: 6px 8px; font-weight: 600;">Turno 2: 13:00-16:00 (${shift2MinutesWorked}/180 min)</div>
         <table style="width: 100%; border-collapse: collapse;">
-          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallAttempts2}</strong></td></tr>
-          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallSuccess2}</strong></td></tr>
-          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaScheduled2}</strong></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaAttemptsShift2Real}</strong> <span style="color: ${statusMetaAttempts2.color};">✅</span></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaSuccessShift2Real}</strong> <span style="color: ${statusMetaSuccess2.color};">✅</span></td></tr>
+          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaScheduledShift2Real}</strong> <span style="color: ${statusMetaScheduled2.color};">✅</span></td></tr>
         </table>
       </div>
       <div style="background: white; border-radius: 4px; overflow: hidden;">
-        <div style="background: #555; color: white; padding: 6px 8px; font-weight: 600;">Turno 3: 16:00-19:00 (180 min)</div>
+        <div style="background: #555; color: white; padding: 6px 8px; font-weight: 600;">Turno 3: 16:00-19:00 (${shift3MinutesWorked}/180 min)</div>
         <table style="width: 100%; border-collapse: collapse;">
-          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallAttempts3}</strong></td></tr>
-          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallSuccess3}</strong></td></tr>
-          <tr><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaScheduled3}</strong></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaAttemptsShift3Real}</strong> <span style="color: ${statusMetaAttempts3.color};">✅</span></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaSuccessShift3Real}</strong> <span style="color: ${statusMetaSuccess3.color};">✅</span></td></tr>
+          <tr><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaScheduledShift3Real}</strong> <span style="color: ${statusMetaScheduled3.color};">✅</span></td></tr>
         </table>
       </div>
     </div>
