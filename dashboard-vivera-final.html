@@ -2062,57 +2062,72 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   const todayEnd = new Date(today);
   todayEnd.setHours(23, 59, 59);
 
+  // Definir horários dos turnos
+  const shift1Start = new Date(today);
+  shift1Start.setHours(9, 30, 0);
+  const shift1End = new Date(today);
+  shift1End.setHours(12, 0, 0);
+
+  const shift2Start = new Date(today);
+  shift2Start.setHours(13, 0, 0);
+  const shift2End = new Date(today);
+  shift2End.setHours(16, 0, 0);
+
+  const shift3Start = new Date(today);
+  shift3Start.setHours(16, 0, 0);
+  const shift3End = new Date(today);
+  shift3End.setHours(19, 0, 0);
+
+  // Função para calcular minutos trabalhados no turno
+  const getShiftMinutes = (shiftStart, shiftEnd) => {
+    if (now < shiftStart) return 0;
+    if (now >= shiftEnd) return Math.floor((shiftEnd.getTime() - shiftStart.getTime()) / 60000);
+    return Math.floor((now.getTime() - shiftStart.getTime()) / 60000);
+  };
+
+  // Metas totais por dia
+  const metaCallAttemptsDay = META_GOALS.day.callAttempts;
+  const metaCallSuccessDay = META_GOALS.day.callSuccess;
+  const metaScheduledDay = 7;
+
+  // Dividir metas por turno (150, 180, 180 minutos)
+  const shift1Mins = 150, shift2Mins = 180, shift3Mins = 180;
+  const totalMins = 510;
+
+  const metaCallAttempts1 = Math.round(metaCallAttemptsDay * (shift1Mins / totalMins));
+  const metaCallSuccess1 = Math.round(metaCallSuccessDay * (shift1Mins / totalMins));
+  const metaScheduled1 = Math.round(metaScheduledDay * (shift1Mins / totalMins));
+
+  const metaCallAttempts2 = Math.round(metaCallAttemptsDay * (shift2Mins / totalMins));
+  const metaCallSuccess2 = Math.round(metaCallSuccessDay * (shift2Mins / totalMins));
+  const metaScheduled2 = Math.round(metaScheduledDay * (shift2Mins / totalMins));
+
+  const metaCallAttempts3 = Math.round(metaCallAttemptsDay * (shift3Mins / totalMins));
+  const metaCallSuccess3 = Math.round(metaCallSuccessDay * (shift3Mins / totalMins));
+  const metaScheduled3 = Math.round(metaScheduledDay * (shift3Mins / totalMins));
+
+  // Função para contar atividades por turno
+  const countByShift = (activities, type, shiftStart, shiftEnd) => {
+    return activities.filter(a => {
+      const aTime = new Date(a.add_time);
+      return aTime >= shiftStart && aTime < shiftEnd && a.type === type;
+    }).length;
+  };
+
+  // Função para contar deals por turno
+  const countDealsShift = (deals, shiftStart, shiftEnd) => {
+    return deals.filter(d => {
+      if (!d.stage_change_time) return false;
+      const dTime = new Date(d.stage_change_time);
+      return dTime >= shiftStart && dTime < shiftEnd && (d.stage_id === 4 || d.stage_id === 40);
+    }).length;
+  };
+
   // Filtrar dados de hoje
   const todayDealsAgda = dealsAgda.filter(d => d.add_time && new Date(d.add_time) >= today && new Date(d.add_time) <= todayEnd);
   const todayDealsHelenice = dealsHelenice.filter(d => d.add_time && new Date(d.add_time) >= today && new Date(d.add_time) <= todayEnd);
-
   const todayActivitiesAgda = activitiesAgda.filter(a => a.add_time && new Date(a.add_time) >= today && new Date(a.add_time) <= todayEnd);
   const todayActivitiesHelenice = activitiesHelenice.filter(a => a.add_time && new Date(a.add_time) >= today && new Date(a.add_time) <= todayEnd);
-
-  // Calcular tempo trabalhado
-  const startTime = new Date(today);
-  startTime.setHours(9, 30, 0);
-  const lunchStart = new Date(today);
-  lunchStart.setHours(12, 0, 0);
-  const lunchEnd = new Date(today);
-  lunchEnd.setHours(13, 0, 0);
-  const endTime = new Date(today);
-  endTime.setHours(19, 0, 0);
-
-  let minutesWorked = 0;
-  if (now < startTime) {
-    minutesWorked = 0;
-  } else if (now >= endTime) {
-    minutesWorked = 510; // 570 - 60 lunch
-  } else if (now >= lunchStart && now < lunchEnd) {
-    minutesWorked = Math.floor((lunchStart.getTime() - startTime.getTime()) / 60000);
-  } else if (now > lunchEnd) {
-    const beforeLunch = (lunchStart.getTime() - startTime.getTime()) / 60000;
-    const afterLunch = (now.getTime() - lunchEnd.getTime()) / 60000;
-    minutesWorked = Math.floor(beforeLunch + afterLunch);
-  } else {
-    minutesWorked = Math.floor((now.getTime() - startTime.getTime()) / 60000);
-  }
-
-  // Metas diárias
-  const metaCallAttempts = META_GOALS.day.callAttempts;
-  const metaCallSuccess = META_GOALS.day.callSuccess;
-  const metaScheduled = 7;
-
-  // Calcular esperado baseado em tempo trabalho
-  const timeRatio = minutesWorked / 510;
-  const expectedCallAttempts = Math.round(metaCallAttempts * timeRatio);
-  const expectedCallSuccess = Math.round(metaCallSuccess * timeRatio);
-  const expectedScheduled = Math.round(metaScheduled * timeRatio);
-
-  // Contar atividades reais
-  const realCallAttemptsAgda = todayActivitiesAgda.filter(a => a.type === 'call').length;
-  const realCallSuccessAgda = todayActivitiesAgda.filter(a => a.type === 'ligacao_atendida_').length;
-  const realScheduledAgda = todayDealsAgda.filter(d => (d.stage_id === 4 || d.stage_id === 40) && d.stage_change_time && new Date(d.stage_change_time) >= today && new Date(d.stage_change_time) <= todayEnd).length;
-
-  const realCallAttemptsHelenice = todayActivitiesHelenice.filter(a => a.type === 'call').length;
-  const realCallSuccessHelenice = todayActivitiesHelenice.filter(a => a.type === 'ligacao_atendida_').length;
-  const realScheduledHelenice = todayDealsHelenice.filter(d => (d.stage_id === 4 || d.stage_id === 40) && d.stage_change_time && new Date(d.stage_change_time) >= today && new Date(d.stage_change_time) <= todayEnd).length;
 
   // Função para status
   const getStatus = (real, expected) => {
@@ -2126,86 +2141,122 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   const minutes = String(now.getMinutes()).padStart(2, '0');
   const timeStr = `${hours}:${minutes}`;
 
-  // Renderizar Agda
-  const statusAttemptsAgda = getStatus(realCallAttemptsAgda, expectedCallAttempts);
-  const statusSuccessAgda = getStatus(realCallSuccessAgda, expectedCallSuccess);
-  const statusScheduledAgda = getStatus(realScheduledAgda, expectedScheduled);
+  // Função para renderizar turno
+  const renderShift = (name, shiftStart, shiftEnd, metaAttempts, metaSuccess, metaScheduled, realAttemptsAgda, realSuccessAgda, realScheduledAgda, realAttemptsHelenice, realSuccessHelenice, realScheduledHelenice, shiftMins, totalShiftMins, color, colorAlt) => {
+    const shiftMinutesWorked = getShiftMinutes(shiftStart, shiftEnd);
+    const timeRatio = shiftMinutesWorked / totalShiftMins;
+    const expectedAttempts = Math.round(metaAttempts * timeRatio);
+    const expectedSuccess = Math.round(metaSuccess * timeRatio);
+    const expectedScheduled = Math.round(metaScheduled * timeRatio);
 
+    const statusAttemptsAgda = getStatus(realAttemptsAgda, expectedAttempts);
+    const statusSuccessAgda = getStatus(realSuccessAgda, expectedSuccess);
+    const statusScheduledAgda = getStatus(realScheduledAgda, expectedScheduled);
+
+    const statusAttemptsHelenice = getStatus(realAttemptsHelenice, expectedAttempts);
+    const statusSuccessHelenice = getStatus(realSuccessHelenice, expectedSuccess);
+    const statusScheduledHelenice = getStatus(realScheduledHelenice, expectedScheduled);
+
+    return `
+      <div style="background: white; border-radius: 4px; margin-bottom: 8px; font-size: 11px; overflow: hidden;">
+        <div style="background: ${color}; color: white; padding: 6px 8px; font-weight: 600;">${name} (${shiftMinutesWorked}/${totalShiftMins} min)</div>
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr style="background: #f5f5f5; border-bottom: 1px solid #eee;">
+            <td style="padding: 4px 6px; font-size: 11px; font-weight: 600;">Métrica</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px; font-weight: 600;">Real/Esp</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px; font-weight: 600;">Status</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 4px 6px; font-size: 11px;">Tentativas</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realAttemptsAgda}</strong>/${expectedAttempts}</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px; color: ${statusAttemptsAgda.color};">${statusAttemptsAgda.icon}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 4px 6px; font-size: 11px;">Ligações</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realSuccessAgda}</strong>/${expectedSuccess}</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px; color: ${statusSuccessAgda.color};">${statusSuccessAgda.icon}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${realScheduledAgda}</strong>/${expectedScheduled}</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px; color: ${statusScheduledAgda.color};">${statusScheduledAgda.icon}</td>
+          </tr>
+        </table>
+      </div>
+    `;
+  };
+
+  // Contar atividades por turno - AGDA
+  const agdaShift1Attempts = countByShift(todayActivitiesAgda, 'call', shift1Start, shift1End);
+  const agdaShift1Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', shift1Start, shift1End);
+  const agdaShift1Scheduled = countDealsShift(todayDealsAgda, shift1Start, shift1End);
+
+  const agdaShift2Attempts = countByShift(todayActivitiesAgda, 'call', shift2Start, shift2End);
+  const agdaShift2Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', shift2Start, shift2End);
+  const agdaShift2Scheduled = countDealsShift(todayDealsAgda, shift2Start, shift2End);
+
+  const agdaShift3Attempts = countByShift(todayActivitiesAgda, 'call', shift3Start, shift3End);
+  const agdaShift3Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', shift3Start, shift3End);
+  const agdaShift3Scheduled = countDealsShift(todayDealsAgda, shift3Start, shift3End);
+
+  // Contar atividades por turno - HELENICE
+  const heleShift1Attempts = countByShift(todayActivitiesHelenice, 'call', shift1Start, shift1End);
+  const heleShift1Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', shift1Start, shift1End);
+  const heleShift1Scheduled = countDealsShift(todayDealsHelenice, shift1Start, shift1End);
+
+  const heleShift2Attempts = countByShift(todayActivitiesHelenice, 'call', shift2Start, shift2End);
+  const heleShift2Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', shift2Start, shift2End);
+  const heleShift2Scheduled = countDealsShift(todayDealsHelenice, shift2Start, shift2End);
+
+  const heleShift3Attempts = countByShift(todayActivitiesHelenice, 'call', shift3Start, shift3End);
+  const heleShift3Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', shift3Start, shift3End);
+  const heleShift3Scheduled = countDealsShift(todayDealsHelenice, shift3Start, shift3End);
+
+  // Renderizar HTML para Agda
   const htmlAgda = `
-    <div style="font-size: 13px; background: #f9f9f9; padding: 10px; border-radius: 6px; border-top: 2px solid #dd0000;">
-      <div style="margin-bottom: 8px; color: #666; font-size: 12px;">
-        <strong>${timeStr}</strong> | ${minutesWorked} min
-      </div>
-      <table style="width: 100%; border-collapse: collapse;">
-        <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Tentativas de Ligação</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallAttemptsAgda}</strong>/${expectedCallAttempts}</td>
-          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusAttemptsAgda.color};">${statusAttemptsAgda.icon}</span></td>
-        </tr>
-        <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Ligações Atendidas</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallSuccessAgda}</strong>/${expectedCallSuccess}</td>
-          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusSuccessAgda.color};">${statusSuccessAgda.icon}</span></td>
-        </tr>
-        <tr>
-          <td style="padding: 5px; font-size: 12px;">Agendamentos</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realScheduledAgda}</strong>/${expectedScheduled}</td>
-          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusScheduledAgda.color};">${statusScheduledAgda.icon}</span></td>
-        </tr>
-      </table>
+    <div style="font-size: 12px;">
+      ${renderShift('Turno 1: 09:30-12:00', shift1Start, shift1End, metaCallAttempts1, metaCallSuccess1, metaScheduled1, agdaShift1Attempts, agdaShift1Success, agdaShift1Scheduled, 0, 0, 0, 150, 150, '#dd0000', '#ff6666')}
+      ${renderShift('Turno 2: 13:00-16:00', shift2Start, shift2End, metaCallAttempts2, metaCallSuccess2, metaScheduled2, agdaShift2Attempts, agdaShift2Success, agdaShift2Scheduled, 0, 0, 0, 180, 180, '#ff8800', '#ffaa44')}
+      ${renderShift('Turno 3: 16:00-19:00', shift3Start, shift3End, metaCallAttempts3, metaCallSuccess3, metaScheduled3, agdaShift3Attempts, agdaShift3Success, agdaShift3Scheduled, 0, 0, 0, 180, 180, '#cc0000', '#ff4444')}
     </div>
   `;
 
-  // Renderizar Helenice
-  const statusAttemptsHelenice = getStatus(realCallAttemptsHelenice, expectedCallAttempts);
-  const statusSuccessHelenice = getStatus(realCallSuccessHelenice, expectedCallSuccess);
-  const statusScheduledHelenice = getStatus(realScheduledHelenice, expectedScheduled);
-
+  // Renderizar HTML para Helenice
   const htmlHelenice = `
-    <div style="font-size: 13px; background: #f9f9f9; padding: 10px; border-radius: 6px; border-top: 2px solid #3366ff;">
-      <div style="margin-bottom: 8px; color: #666; font-size: 12px;">
-        <strong>${timeStr}</strong> | ${minutesWorked} min
-      </div>
-      <table style="width: 100%; border-collapse: collapse;">
-        <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Tentativas de Ligação</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallAttemptsHelenice}</strong>/${expectedCallAttempts}</td>
-          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusAttemptsHelenice.color};">${statusAttemptsHelenice.icon}</span></td>
-        </tr>
-        <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Ligações Atendidas</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallSuccessHelenice}</strong>/${expectedCallSuccess}</td>
-          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusSuccessHelenice.color};">${statusSuccessHelenice.icon}</span></td>
-        </tr>
-        <tr>
-          <td style="padding: 5px; font-size: 12px;">Agendamentos</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realScheduledHelenice}</strong>/${expectedScheduled}</td>
-          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusScheduledHelenice.color};">${statusScheduledHelenice.icon}</span></td>
-        </tr>
-      </table>
+    <div style="font-size: 12px;">
+      ${renderShift('Turno 1: 09:30-12:00', shift1Start, shift1End, metaCallAttempts1, metaCallSuccess1, metaScheduled1, heleShift1Attempts, heleShift1Success, heleShift1Scheduled, 0, 0, 0, 150, 150, '#3366ff', '#6699ff')}
+      ${renderShift('Turno 2: 13:00-16:00', shift2Start, shift2End, metaCallAttempts2, metaCallSuccess2, metaScheduled2, heleShift2Attempts, heleShift2Success, heleShift2Scheduled, 0, 0, 0, 180, 180, '#0055ff', '#3388ff')}
+      ${renderShift('Turno 3: 16:00-19:00', shift3Start, shift3End, metaCallAttempts3, metaCallSuccess3, metaScheduled3, heleShift3Attempts, heleShift3Success, heleShift3Scheduled, 0, 0, 0, 180, 180, '#0033dd', '#0055ff')}
     </div>
   `;
 
-  // Renderizar Meta (apenas valores esperados)
+  // Renderizar HTML para Meta
   const htmlMeta = `
-    <div style="font-size: 13px; background: #f9f9f9; padding: 10px; border-radius: 6px; border-top: 2px solid #666;">
-      <div style="margin-bottom: 8px; color: #666; font-size: 12px;">
-        <strong>${timeStr}</strong> | ${minutesWorked} min
+    <div style="font-size: 12px;">
+      <div style="background: white; border-radius: 4px; margin-bottom: 8px; overflow: hidden;">
+        <div style="background: #999; color: white; padding: 6px 8px; font-weight: 600;">Turno 1: 09:30-12:00 (150 min)</div>
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallAttempts1}</strong></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallSuccess1}</strong></td></tr>
+          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaScheduled1}</strong></td></tr>
+        </table>
       </div>
-      <table style="width: 100%; border-collapse: collapse;">
-        <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Tentativas de Ligação</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${expectedCallAttempts}</strong></td>
-        </tr>
-        <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 5px; font-size: 12px;">Ligações Atendidas</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${expectedCallSuccess}</strong></td>
-        </tr>
-        <tr>
-          <td style="padding: 5px; font-size: 12px;">Agendamentos</td>
-          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${expectedScheduled}</strong></td>
-        </tr>
-      </table>
+      <div style="background: white; border-radius: 4px; margin-bottom: 8px; overflow: hidden;">
+        <div style="background: #777; color: white; padding: 6px 8px; font-weight: 600;">Turno 2: 13:00-16:00 (180 min)</div>
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallAttempts2}</strong></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallSuccess2}</strong></td></tr>
+          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaScheduled2}</strong></td></tr>
+        </table>
+      </div>
+      <div style="background: white; border-radius: 4px; overflow: hidden;">
+        <div style="background: #555; color: white; padding: 6px 8px; font-weight: 600;">Turno 3: 16:00-19:00 (180 min)</div>
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallAttempts3}</strong></td></tr>
+          <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaCallSuccess3}</strong></td></tr>
+          <tr><td style="padding: 4px 6px; font-size: 11px;">Agendamentos</td><td style="padding: 4px 6px; text-align: right; font-size: 11px;"><strong>${metaScheduled3}</strong></td></tr>
+        </table>
+      </div>
     </div>
   `;
 
