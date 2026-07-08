@@ -2059,7 +2059,9 @@ function setCurrentMonth() {
 }
 
 function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHelenice) {
-  // Converter para fuso horário de Brasília (UTC-3)
+  // Converter para fuso horário de Brasília
+  // Retorna um objeto tipo Date onde os valores estão em Brasília
+  // Nota: é tratado como se fosse UTC internamente para comparações corretas
   const getBrasiliaTime = (dateObj = null) => {
     const d = dateObj || new Date();
     const formatter = new Intl.DateTimeFormat('pt-BR', {
@@ -2079,29 +2081,32 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
     const hour = parseInt(parts.find(p => p.type === 'hour').value);
     const minute = parseInt(parts.find(p => p.type === 'minute').value);
     const second = parseInt(parts.find(p => p.type === 'second').value);
-    return new Date(year, month, day, hour, minute, second);
+
+    // Cria um Date que represente a hora de Brasília
+    // Usamos UTC como base pois nossos cálculos usam getHours(), getMinutes(), etc
+    const brasilliaDate = new Date(Date.UTC(year, month, day, hour, minute, second));
+    return brasilliaDate;
   };
 
   const now = getBrasiliaTime();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const todayEnd = new Date(today);
-  todayEnd.setHours(23, 59, 59);
 
-  // Definir horários dos turnos
-  const shift1Start = new Date(today);
-  shift1Start.setHours(9, 30, 0);
-  const shift1End = new Date(today);
-  shift1End.setHours(12, 0, 0);
+  // Criar "today" mantendo timezone em Brasília
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth();
+  const day = now.getUTCDate();
 
-  const shift2Start = new Date(today);
-  shift2Start.setHours(13, 0, 0);
-  const shift2End = new Date(today);
-  shift2End.setHours(16, 0, 0);
+  const today = new Date(Date.UTC(year, month, day, 0, 0, 0));
+  const todayEnd = new Date(Date.UTC(year, month, day, 23, 59, 59));
 
-  const shift3Start = new Date(today);
-  shift3Start.setHours(16, 0, 0);
-  const shift3End = new Date(today);
-  shift3End.setHours(19, 0, 0);
+  // Definir horários dos turnos (em Brasília/UTC)
+  const shift1Start = new Date(Date.UTC(year, month, day, 9, 30, 0));
+  const shift1End = new Date(Date.UTC(year, month, day, 12, 0, 0));
+
+  const shift2Start = new Date(Date.UTC(year, month, day, 13, 0, 0));
+  const shift2End = new Date(Date.UTC(year, month, day, 16, 0, 0));
+
+  const shift3Start = new Date(Date.UTC(year, month, day, 16, 0, 0));
+  const shift3End = new Date(Date.UTC(year, month, day, 19, 0, 0));
 
   // Função para calcular minutos trabalhados no turno
   const getShiftMinutes = (shiftStart, shiftEnd) => {
@@ -2134,8 +2139,8 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   // Função para comparar horário em Brasília
   const isTimeInShift = (timestamp, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) => {
     const time = getBrasiliaTime(new Date(timestamp));
-    const hour = time.getHours();
-    const min = time.getMinutes();
+    const hour = time.getUTCHours();
+    const min = time.getUTCMinutes();
     const totalMinutes = hour * 60 + min;
     const shiftStart = shiftStartHour * 60 + shiftStartMin;
     const shiftEnd = shiftEndHour * 60 + shiftEndMin;
@@ -2172,8 +2177,8 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   };
 
   // Formatar hora
-  const hours = String(now.getHours()).padStart(2, '0');
-  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const hours = String(now.getUTCHours()).padStart(2, '0');
+  const minutes = String(now.getUTCMinutes()).padStart(2, '0');
   const timeStr = `${hours}:${minutes}`;
 
   // Função para renderizar turno
@@ -2337,7 +2342,7 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   // DEBUG: Mostrar informações de timezone e distribuição por turno
   if (todayActivitiesAgda && todayActivitiesAgda.length > 0) {
     let debugOutput = '=== DEBUG TIMEZONE & SHIFT DISTRIBUTION ===\n';
-    debugOutput += `Hora atual (Brasília): ${now.toLocaleTimeString()}\n`;
+    debugOutput += `Hora atual (Brasília): ${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}:${String(now.getUTCSeconds()).padStart(2, '0')}\n`;
 
     const sample = todayActivitiesAgda[0];
     const originalTime = new Date(sample.add_time);
@@ -2345,8 +2350,8 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
 
     debugOutput += `\nPrimeiro timestamp original: ${sample.add_time}\n`;
     debugOutput += `Parseado como UTC: ${originalTime.toISOString()}\n`;
-    debugOutput += `Convertido para Brasília: ${convertedTime.toLocaleTimeString()}\n`;
-    debugOutput += `Diferença (horas): ${convertedTime.getHours() - originalTime.getUTCHours()}\n`;
+    debugOutput += `Convertido para Brasília: ${convertedTime.getUTCHours()}:${String(convertedTime.getUTCMinutes()).padStart(2, '0')}\n`;
+    debugOutput += `Diferença (horas): ${convertedTime.getUTCHours() - originalTime.getUTCHours()}\n`;
 
     // Distribuição por turno
     debugOutput += `\n=== DISTRIBUIÇÃO DE ATIVIDADES POR TURNO ===\n`;
@@ -2357,8 +2362,9 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
     debugOutput += `\nPrimeiras 5 atividades de Agda (hora de Brasília):\n`;
     todayActivitiesAgda.slice(0, 5).forEach((a, i) => {
       const convTime = getBrasiliaTime(new Date(a.add_time));
-      const turnoNum = convTime.getHours() >= 9 && convTime.getHours() < 12 ? 1 : convTime.getHours() >= 13 && convTime.getHours() < 16 ? 2 : 3;
-      debugOutput += `  ${i+1}. ${convTime.getHours()}:${String(convTime.getMinutes()).padStart(2, '0')} (Turno ${turnoNum}, ${a.type}) - ${a.add_time}\n`;
+      const hr = convTime.getUTCHours();
+      const turnoNum = hr >= 9 && hr < 12 ? 1 : hr >= 13 && hr < 16 ? 2 : 3;
+      debugOutput += `  ${i+1}. ${String(hr).padStart(2, '0')}:${String(convTime.getUTCMinutes()).padStart(2, '0')} (Turno ${turnoNum}, ${a.type}) - ${a.add_time}\n`;
     });
 
     console.log(debugOutput);
