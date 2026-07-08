@@ -826,11 +826,13 @@
       <div class="card">
         <h3>🏁 Agda</h3>
         <img id="photoAgda" class="photo" src="" alt="Agda">
+        <div id="cadenciaAgda" style="margin-top: 15px;"></div>
       </div>
 
       <div class="card">
         <h3>🏁 Helenice</h3>
         <img id="photoHelenice" class="photo" src="" alt="Helenice">
+        <div id="cadenciaHelenice" style="margin-top: 15px;"></div>
       </div>
 
       <div class="card">
@@ -2082,10 +2084,8 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   } else if (now >= endTime) {
     minutesWorked = 510; // 570 - 60 lunch
   } else if (now >= lunchStart && now < lunchEnd) {
-    // Durante almoço - contar até início do almoço
     minutesWorked = Math.floor((lunchStart.getTime() - startTime.getTime()) / 60000);
   } else if (now > lunchEnd) {
-    // Depois do almoço
     const beforeLunch = (lunchStart.getTime() - startTime.getTime()) / 60000;
     const afterLunch = (now.getTime() - lunchEnd.getTime()) / 60000;
     minutesWorked = Math.floor(beforeLunch + afterLunch);
@@ -2096,7 +2096,7 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   // Metas diárias
   const metaCallAttempts = META_GOALS.day.callAttempts;
   const metaCallSuccess = META_GOALS.day.callSuccess;
-  const metaScheduled = 7; // Agendamentos por dia
+  const metaScheduled = 7;
 
   // Calcular esperado baseado em tempo trabalho
   const timeRatio = minutesWorked / 510;
@@ -2125,89 +2125,72 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   const minutes = String(now.getMinutes()).padStart(2, '0');
   const timeStr = `${hours}:${minutes}`;
 
-  // HTML
-  let html = `
-    <div style="margin-top: 40px; padding: 20px; background: #f5f5f5; border-radius: 8px;">
-      <h2 style="color: #333; margin-bottom: 20px; border-bottom: 2px solid #dd0000; padding-bottom: 10px;">
-        🏃 Cadência do Dia - Tempo Real
-      </h2>
-      <p style="color: #666; margin-bottom: 20px;">
-        Hora: <strong>${timeStr}</strong> | Minutos trabalhados: <strong>${minutesWorked}</strong> de 510
-      </p>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-  `;
-
-  // Painel Agda
+  // Renderizar Agda
   const statusAttemptsAgda = getStatus(realCallAttemptsAgda, expectedCallAttempts);
   const statusSuccessAgda = getStatus(realCallSuccessAgda, expectedCallSuccess);
   const statusScheduledAgda = getStatus(realScheduledAgda, expectedScheduled);
 
-  html += `
-    <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #dd0000;">
-      <h3 style="color: #dd0000; margin-bottom: 15px;">📊 AGDA</h3>
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+  const htmlAgda = `
+    <div style="font-size: 13px; background: #f9f9f9; padding: 10px; border-radius: 6px; border-top: 2px solid #dd0000;">
+      <div style="margin-bottom: 8px; color: #666; font-size: 12px;">
+        <strong>${timeStr}</strong> | ${minutesWorked} min
+      </div>
+      <table style="width: 100%; border-collapse: collapse;">
         <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 8px; font-weight: 600;">Tentativas</td>
-          <td style="padding: 8px; text-align: right;"><strong style="color: #dd0000;">${realCallAttemptsAgda}</strong> / ${expectedCallAttempts}</td>
-          <td style="padding: 8px; text-align: right;"><span style="color: ${statusAttemptsAgda.color};">${statusAttemptsAgda.icon} ${statusAttemptsAgda.text}</span></td>
+          <td style="padding: 5px; font-size: 12px;">Tentativas</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallAttemptsAgda}</strong>/${expectedCallAttempts}</td>
+          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusAttemptsAgda.color};">${statusAttemptsAgda.icon}</span></td>
         </tr>
         <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 8px; font-weight: 600;">Ligações</td>
-          <td style="padding: 8px; text-align: right;"><strong style="color: #dd0000;">${realCallSuccessAgda}</strong> / ${expectedCallSuccess}</td>
-          <td style="padding: 8px; text-align: right;"><span style="color: ${statusSuccessAgda.color};">${statusSuccessAgda.icon} ${statusSuccessAgda.text}</span></td>
+          <td style="padding: 5px; font-size: 12px;">Ligações</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallSuccessAgda}</strong>/${expectedCallSuccess}</td>
+          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusSuccessAgda.color};">${statusSuccessAgda.icon}</span></td>
         </tr>
         <tr>
-          <td style="padding: 8px; font-weight: 600;">Agendamentos</td>
-          <td style="padding: 8px; text-align: right;"><strong style="color: #dd0000;">${realScheduledAgda}</strong> / ${expectedScheduled}</td>
-          <td style="padding: 8px; text-align: right;"><span style="color: ${statusScheduledAgda.color};">${statusScheduledAgda.icon} ${statusScheduledAgda.text}</span></td>
+          <td style="padding: 5px; font-size: 12px;">Agendamentos</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realScheduledAgda}</strong>/${expectedScheduled}</td>
+          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusScheduledAgda.color};">${statusScheduledAgda.icon}</span></td>
         </tr>
       </table>
     </div>
   `;
 
-  // Painel Helenice
+  // Renderizar Helenice
   const statusAttemptsHelenice = getStatus(realCallAttemptsHelenice, expectedCallAttempts);
   const statusSuccessHelenice = getStatus(realCallSuccessHelenice, expectedCallSuccess);
   const statusScheduledHelenice = getStatus(realScheduledHelenice, expectedScheduled);
 
-  html += `
-    <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #3366ff;">
-      <h3 style="color: #3366ff; margin-bottom: 15px;">📊 HELENICE</h3>
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+  const htmlHelenice = `
+    <div style="font-size: 13px; background: #f9f9f9; padding: 10px; border-radius: 6px; border-top: 2px solid #3366ff;">
+      <div style="margin-bottom: 8px; color: #666; font-size: 12px;">
+        <strong>${timeStr}</strong> | ${minutesWorked} min
+      </div>
+      <table style="width: 100%; border-collapse: collapse;">
         <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 8px; font-weight: 600;">Tentativas</td>
-          <td style="padding: 8px; text-align: right;"><strong style="color: #3366ff;">${realCallAttemptsHelenice}</strong> / ${expectedCallAttempts}</td>
-          <td style="padding: 8px; text-align: right;"><span style="color: ${statusAttemptsHelenice.color};">${statusAttemptsHelenice.icon} ${statusAttemptsHelenice.text}</span></td>
+          <td style="padding: 5px; font-size: 12px;">Tentativas</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallAttemptsHelenice}</strong>/${expectedCallAttempts}</td>
+          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusAttemptsHelenice.color};">${statusAttemptsHelenice.icon}</span></td>
         </tr>
         <tr style="border-bottom: 1px solid #eee;">
-          <td style="padding: 8px; font-weight: 600;">Ligações</td>
-          <td style="padding: 8px; text-align: right;"><strong style="color: #3366ff;">${realCallSuccessHelenice}</strong> / ${expectedCallSuccess}</td>
-          <td style="padding: 8px; text-align: right;"><span style="color: ${statusSuccessHelenice.color};">${statusSuccessHelenice.icon} ${statusSuccessHelenice.text}</span></td>
+          <td style="padding: 5px; font-size: 12px;">Ligações</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realCallSuccessHelenice}</strong>/${expectedCallSuccess}</td>
+          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusSuccessHelenice.color};">${statusSuccessHelenice.icon}</span></td>
         </tr>
         <tr>
-          <td style="padding: 8px; font-weight: 600;">Agendamentos</td>
-          <td style="padding: 8px; text-align: right;"><strong style="color: #3366ff;">${realScheduledHelenice}</strong> / ${expectedScheduled}</td>
-          <td style="padding: 8px; text-align: right;"><span style="color: ${statusScheduledHelenice.color};">${statusScheduledHelenice.icon} ${statusScheduledHelenice.text}</span></td>
+          <td style="padding: 5px; font-size: 12px;">Agendamentos</td>
+          <td style="padding: 5px; text-align: right; font-size: 12px;"><strong>${realScheduledHelenice}</strong>/${expectedScheduled}</td>
+          <td style="padding: 5px; text-align: right; font-size: 11px;"><span style="color: ${statusScheduledHelenice.color};">${statusScheduledHelenice.icon}</span></td>
         </tr>
       </table>
     </div>
   `;
 
-  html += `
-      </div>
-    </div>
-  `;
+  // Inserir na página
+  const agdaContainer = document.getElementById('cadenciaAgda');
+  const heleContainer = document.getElementById('cadenciaHelenice');
 
-  const container = document.createElement('div');
-  container.id = 'cadenciaContainer';
-  container.innerHTML = html;
-  const periodsGrid = document.querySelector('.periods-grid');
-  if (periodsGrid) {
-    periodsGrid.parentNode.insertBefore(container, periodsGrid);
-  } else {
-    document.querySelector('.container').appendChild(container);
-  }
+  if (agdaContainer) agdaContainer.innerHTML = htmlAgda;
+  if (heleContainer) heleContainer.innerHTML = htmlHelenice;
 }
 
 // Funções dos indicadores
