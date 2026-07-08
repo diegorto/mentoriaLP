@@ -2358,14 +2358,34 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
     debugOutput += `AGDA:\n  Turno 1 (09:30-12:00): ${agdaShift1Attempts} tent., ${agdaShift1Success} aten., ${agdaShift1Scheduled} agend.\n  Turno 2 (13:00-16:00): ${agdaShift2Attempts} tent., ${agdaShift2Success} aten., ${agdaShift2Scheduled} agend.\n  Turno 3 (16:00-19:00): ${agdaShift3Attempts} tent., ${agdaShift3Success} aten., ${agdaShift3Scheduled} agend.\n`;
     debugOutput += `HELENICE:\n  Turno 1: ${heleShift1Attempts} tent., ${heleShift1Success} aten., ${heleShift1Scheduled} agend.\n  Turno 2: ${heleShift2Attempts} tent., ${heleShift2Success} aten., ${heleShift2Scheduled} agend.\n  Turno 3: ${heleShift3Attempts} tent., ${heleShift3Success} aten., ${heleShift3Scheduled} agend.\n`;
 
-    // Amostra de timestamps
-    debugOutput += `\nPrimeiras 5 atividades de Agda (hora de Brasília):\n`;
-    todayActivitiesAgda.slice(0, 5).forEach((a, i) => {
+    // Amostra completa de timestamps de AGDA com contagem por turno
+    debugOutput += `\n=== TODAS AS ATIVIDADES DE AGDA (${todayActivitiesAgda.length} total) ===\n`;
+
+    const turnoMap = { 1: [], 2: [], 3: [] };
+    todayActivitiesAgda.forEach((a, i) => {
       const convTime = getBrasiliaTime(new Date(a.add_time));
       const hr = convTime.getUTCHours();
       const turnoNum = hr >= 9 && hr < 12 ? 1 : hr >= 13 && hr < 16 ? 2 : 3;
-      debugOutput += `  ${i+1}. ${String(hr).padStart(2, '0')}:${String(convTime.getUTCMinutes()).padStart(2, '0')} (Turno ${turnoNum}, ${a.type}) - ${a.add_time}\n`;
+      turnoMap[turnoNum].push({ time: `${String(hr).padStart(2, '0')}:${String(convTime.getUTCMinutes()).padStart(2, '0')}`, type: a.type });
     });
+
+    debugOutput += `\nTurno 1 (09:30-12:00): ${turnoMap[1].length} atividades\n`;
+    turnoMap[1].slice(0, 10).forEach((a, i) => {
+      debugOutput += `  ${i+1}. ${a.time} - ${a.type}\n`;
+    });
+    if (turnoMap[1].length > 10) debugOutput += `  ... +${turnoMap[1].length - 10} mais\n`;
+
+    debugOutput += `\nTurno 2 (13:00-16:00): ${turnoMap[2].length} atividades\n`;
+    turnoMap[2].slice(0, 10).forEach((a, i) => {
+      debugOutput += `  ${i+1}. ${a.time} - ${a.type}\n`;
+    });
+    if (turnoMap[2].length > 10) debugOutput += `  ... +${turnoMap[2].length - 10} mais\n`;
+
+    debugOutput += `\nTurno 3 (16:00-19:00): ${turnoMap[3].length} atividades\n`;
+    turnoMap[3].slice(0, 10).forEach((a, i) => {
+      debugOutput += `  ${i+1}. ${a.time} - ${a.type}\n`;
+    });
+    if (turnoMap[3].length > 10) debugOutput += `  ... +${turnoMap[3].length - 10} mais\n`;
 
     console.log(debugOutput);
     const debugDiv = document.getElementById('debugInfo');
