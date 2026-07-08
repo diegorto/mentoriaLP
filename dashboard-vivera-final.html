@@ -2129,20 +2129,29 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   const metaCallSuccess3 = Math.round(metaCallSuccessDay * (shift3Mins / totalMins));
   const metaScheduled3 = Math.round(metaScheduledDay * (shift3Mins / totalMins));
 
+  // Função para comparar horário em Brasília
+  const isTimeInShift = (timestamp, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) => {
+    const time = getBrasiliaTime(new Date(timestamp));
+    const hour = time.getHours();
+    const min = time.getMinutes();
+    const totalMinutes = hour * 60 + min;
+    const shiftStart = shiftStartHour * 60 + shiftStartMin;
+    const shiftEnd = shiftEndHour * 60 + shiftEndMin;
+    return totalMinutes >= shiftStart && totalMinutes < shiftEnd;
+  };
+
   // Função para contar atividades por turno (converte para Brasília)
-  const countByShift = (activities, type, shiftStart, shiftEnd) => {
+  const countByShift = (activities, type, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) => {
     return activities.filter(a => {
-      const aTime = getBrasiliaTime(new Date(a.add_time));
-      return aTime >= shiftStart && aTime < shiftEnd && a.type === type;
+      return isTimeInShift(a.add_time, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) && a.type === type;
     }).length;
   };
 
   // Função para contar deals por turno (converte para Brasília)
-  const countDealsShift = (deals, shiftStart, shiftEnd) => {
+  const countDealsShift = (deals, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) => {
     return deals.filter(d => {
       if (!d.stage_change_time) return false;
-      const dTime = getBrasiliaTime(new Date(d.stage_change_time));
-      return dTime >= shiftStart && dTime < shiftEnd && (d.stage_id === 4 || d.stage_id === 40);
+      return isTimeInShift(d.stage_change_time, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) && (d.stage_id === 4 || d.stage_id === 40);
     }).length;
   };
 
@@ -2206,30 +2215,30 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   };
 
   // Contar atividades por turno - AGDA
-  const agdaShift1Attempts = countByShift(todayActivitiesAgda, 'call', shift1Start, shift1End);
-  const agdaShift1Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', shift1Start, shift1End);
-  const agdaShift1Scheduled = countDealsShift(todayDealsAgda, shift1Start, shift1End);
+  const agdaShift1Attempts = countByShift(todayActivitiesAgda, 'call', 9, 30, 12, 0);
+  const agdaShift1Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', 9, 30, 12, 0);
+  const agdaShift1Scheduled = countDealsShift(todayDealsAgda, 9, 30, 12, 0);
 
-  const agdaShift2Attempts = countByShift(todayActivitiesAgda, 'call', shift2Start, shift2End);
-  const agdaShift2Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', shift2Start, shift2End);
-  const agdaShift2Scheduled = countDealsShift(todayDealsAgda, shift2Start, shift2End);
+  const agdaShift2Attempts = countByShift(todayActivitiesAgda, 'call', 13, 0, 16, 0);
+  const agdaShift2Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', 13, 0, 16, 0);
+  const agdaShift2Scheduled = countDealsShift(todayDealsAgda, 13, 0, 16, 0);
 
-  const agdaShift3Attempts = countByShift(todayActivitiesAgda, 'call', shift3Start, shift3End);
-  const agdaShift3Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', shift3Start, shift3End);
-  const agdaShift3Scheduled = countDealsShift(todayDealsAgda, shift3Start, shift3End);
+  const agdaShift3Attempts = countByShift(todayActivitiesAgda, 'call', 16, 0, 19, 0);
+  const agdaShift3Success = countByShift(todayActivitiesAgda, 'ligacao_atendida_', 16, 0, 19, 0);
+  const agdaShift3Scheduled = countDealsShift(todayDealsAgda, 16, 0, 19, 0);
 
   // Contar atividades por turno - HELENICE
-  const heleShift1Attempts = countByShift(todayActivitiesHelenice, 'call', shift1Start, shift1End);
-  const heleShift1Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', shift1Start, shift1End);
-  const heleShift1Scheduled = countDealsShift(todayDealsHelenice, shift1Start, shift1End);
+  const heleShift1Attempts = countByShift(todayActivitiesHelenice, 'call', 9, 30, 12, 0);
+  const heleShift1Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', 9, 30, 12, 0);
+  const heleShift1Scheduled = countDealsShift(todayDealsHelenice, 9, 30, 12, 0);
 
-  const heleShift2Attempts = countByShift(todayActivitiesHelenice, 'call', shift2Start, shift2End);
-  const heleShift2Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', shift2Start, shift2End);
-  const heleShift2Scheduled = countDealsShift(todayDealsHelenice, shift2Start, shift2End);
+  const heleShift2Attempts = countByShift(todayActivitiesHelenice, 'call', 13, 0, 16, 0);
+  const heleShift2Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', 13, 0, 16, 0);
+  const heleShift2Scheduled = countDealsShift(todayDealsHelenice, 13, 0, 16, 0);
 
-  const heleShift3Attempts = countByShift(todayActivitiesHelenice, 'call', shift3Start, shift3End);
-  const heleShift3Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', shift3Start, shift3End);
-  const heleShift3Scheduled = countDealsShift(todayDealsHelenice, shift3Start, shift3End);
+  const heleShift3Attempts = countByShift(todayActivitiesHelenice, 'call', 16, 0, 19, 0);
+  const heleShift3Success = countByShift(todayActivitiesHelenice, 'ligacao_atendida_', 16, 0, 19, 0);
+  const heleShift3Scheduled = countDealsShift(todayDealsHelenice, 16, 0, 19, 0);
 
   // Renderizar HTML para Agda
   const htmlAgda = `
@@ -2282,6 +2291,10 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
       <div style="background: white; border-radius: 4px; margin-bottom: 8px; overflow: hidden;">
         <div style="background: #999; color: white; padding: 6px 8px; font-weight: 600;">Turno 1: 09:30-12:00 (${shift1MinutesWorked}/150 min)</div>
         <table style="width: 100%; border-collapse: collapse;">
+          <tr style="background: #f5f5f5; border-bottom: 1px solid #eee;">
+            <td style="padding: 4px 6px; font-size: 11px; font-weight: 600;">Métrica</td>
+            <td style="padding: 4px 6px; text-align: center; font-size: 11px; font-weight: 600;">Realizado</td>
+          </tr>
           <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Tentativas de Ligação</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaAttemptsShift1Real}</strong> <span style="color: ${statusMetaAttempts1.color};">✅</span></td></tr>
           <tr style="border-bottom: 1px solid #eee;"><td style="padding: 4px 6px; font-size: 11px;">Ligações Atendidas</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaSuccessShift1Real}</strong> <span style="color: ${statusMetaSuccess1.color};">✅</span></td></tr>
           <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 4px 6px; font-size: 11px;">Agendamentos Realizados</td><td style="padding: 4px 6px; text-align: center; font-size: 11px;"><strong>${metaScheduledShift1Real}</strong> <span style="color: ${statusMetaScheduled1.color};">✅</span></td></tr>
