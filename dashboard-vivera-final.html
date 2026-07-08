@@ -791,6 +791,8 @@
 </div>
 
 <div class="container">
+  <div id="debugInfo" style="display:none; background:#f0f0f0; border:2px solid #dd0000; border-radius:8px; padding:15px; margin-bottom:20px; font-family:monospace; font-size:12px; white-space:pre-wrap; max-height:300px; overflow-y:auto;"></div>
+
   <div id="setup" class="setup" style="display:none;">
     <h3>⚙️ Configurar Dashboard</h3>
     <button onclick="loadDashboard()">🏁 Carregar Dashboard (Mês Atual)</button>
@@ -2161,6 +2163,7 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   const todayActivitiesAgda = activitiesAgda.filter(a => a.add_time && getBrasiliaTime(new Date(a.add_time)) >= today && getBrasiliaTime(new Date(a.add_time)) <= todayEnd);
   const todayActivitiesHelenice = activitiesHelenice.filter(a => a.add_time && getBrasiliaTime(new Date(a.add_time)) >= today && getBrasiliaTime(new Date(a.add_time)) <= todayEnd);
 
+
   // Função para status
   const getStatus = (real, expected) => {
     if (real >= expected) return { icon: '✅', text: 'Acima', color: '#28a745' };
@@ -2330,6 +2333,41 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
       </div>
     </div>
   `;
+
+  // DEBUG: Mostrar informações de timezone e distribuição por turno
+  if (todayActivitiesAgda && todayActivitiesAgda.length > 0) {
+    let debugOutput = '=== DEBUG TIMEZONE & SHIFT DISTRIBUTION ===\n';
+    debugOutput += `Hora atual (Brasília): ${now.toLocaleTimeString()}\n`;
+
+    const sample = todayActivitiesAgda[0];
+    const originalTime = new Date(sample.add_time);
+    const convertedTime = getBrasiliaTime(new Date(sample.add_time));
+
+    debugOutput += `\nPrimeiro timestamp original: ${sample.add_time}\n`;
+    debugOutput += `Parseado como UTC: ${originalTime.toISOString()}\n`;
+    debugOutput += `Convertido para Brasília: ${convertedTime.toLocaleTimeString()}\n`;
+    debugOutput += `Diferença (horas): ${convertedTime.getHours() - originalTime.getUTCHours()}\n`;
+
+    // Distribuição por turno
+    debugOutput += `\n=== DISTRIBUIÇÃO DE ATIVIDADES POR TURNO ===\n`;
+    debugOutput += `AGDA:\n  Turno 1 (09:30-12:00): ${agdaShift1Attempts} tent., ${agdaShift1Success} aten., ${agdaShift1Scheduled} agend.\n  Turno 2 (13:00-16:00): ${agdaShift2Attempts} tent., ${agdaShift2Success} aten., ${agdaShift2Scheduled} agend.\n  Turno 3 (16:00-19:00): ${agdaShift3Attempts} tent., ${agdaShift3Success} aten., ${agdaShift3Scheduled} agend.\n`;
+    debugOutput += `HELENICE:\n  Turno 1: ${heleShift1Attempts} tent., ${heleShift1Success} aten., ${heleShift1Scheduled} agend.\n  Turno 2: ${heleShift2Attempts} tent., ${heleShift2Success} aten., ${heleShift2Scheduled} agend.\n  Turno 3: ${heleShift3Attempts} tent., ${heleShift3Success} aten., ${heleShift3Scheduled} agend.\n`;
+
+    // Amostra de timestamps
+    debugOutput += `\nPrimeiras 5 atividades de Agda (hora de Brasília):\n`;
+    todayActivitiesAgda.slice(0, 5).forEach((a, i) => {
+      const convTime = getBrasiliaTime(new Date(a.add_time));
+      const turnoNum = convTime.getHours() >= 9 && convTime.getHours() < 12 ? 1 : convTime.getHours() >= 13 && convTime.getHours() < 16 ? 2 : 3;
+      debugOutput += `  ${i+1}. ${convTime.getHours()}:${String(convTime.getMinutes()).padStart(2, '0')} (Turno ${turnoNum}, ${a.type}) - ${a.add_time}\n`;
+    });
+
+    console.log(debugOutput);
+    const debugDiv = document.getElementById('debugInfo');
+    if (debugDiv) {
+      debugDiv.textContent = debugOutput;
+      debugDiv.style.display = 'block';
+    }
+  }
 
   // Inserir na página
   const agdaContainer = document.getElementById('cadenciaAgda');
