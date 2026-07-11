@@ -2158,6 +2158,8 @@ function renderCadencia(dealsAgda, activitiesAgda, dealsHelenice, activitiesHele
   const countDealsShift = (deals, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) => {
     return deals.filter(d => {
       if (!d.stage_change_time) return false;
+      const dealTime = getBrasiliaTime(new Date(d.stage_change_time));
+      if (dealTime > now) return false;
       return isTimeInShift(d.stage_change_time, shiftStartHour, shiftStartMin, shiftEndHour, shiftEndMin) && (d.stage_id === 4 || d.stage_id === 40);
     }).length;
   };
